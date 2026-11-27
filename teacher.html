@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>青花小设计师 · 教师作品接收与3D展评台</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="teacher-page">
+  <div class="teacher-shell">
+    <!-- Top Header -->
+    <header class="teacher-header">
+      <div class="teacher-brand">
+        <h1>青花小设计师 · 教师收作品与 3D 展评台</h1>
+        <div class="sub">学生提交后自动同步到这里，点击任意作品卡片可 360° 旋转查看正反面立体细节</div>
+      </div>
+
+      <div class="teacher-controls">
+        <div class="room-box">
+          <span>班级码</span>
+          <input id="roomInput" type="text" value="QH2026" maxlength="20" />
+          <button id="btnSwitchRoom" class="stk-btn" type="button">切换</button>
+        </div>
+        <button id="btnCopyLink" class="act-btn primary" type="button">🔗 复制学生链接</button>
+        <button id="btnShowQr" class="act-btn" type="button">📱 课堂二维码</button>
+        <button id="btnCloudCfg" class="act-btn" type="button">☁️ 云数据库配置</button>
+        <button id="btnExportAll" class="act-btn" type="button">📦 批量导出</button>
+        <button id="btnClearRoom" class="act-btn" type="button">🗑 清空本班</button>
+        <a class="act-btn" href="index.html" target="_blank">🎨 打开创作页</a>
+      </div>
+    </header>
+
+    <!-- Status & Seat Matrix -->
+    <section class="status-bar">
+      <div class="status-top">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span id="syncBadge" class="sync-pill pending">
+            <span class="dot"></span>
+            <span id="syncBadgeText">正在连接课堂通道…</span>
+          </span>
+          <strong id="submitCountText" style="font-size: 14px;">已收到 0 份作品</strong>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <button id="filterAllBtn" class="cat-pill active" type="button">全部作品</button>
+          <button id="filterStarBtn" class="cat-pill" type="button">⭐ 优秀作品</button>
+          <select id="sortSelect" class="text-input" style="padding: 4px 10px; font-size: 12.5px; flex: none;">
+            <option value="seat">按座号排序</option>
+            <option value="time">按最新提交</option>
+          </select>
+          <button id="btnRefresh" class="stk-btn" type="button">↻ 刷新拉取</button>
+        </div>
+      </div>
+
+      <div class="seat-matrix" id="seatMatrix"></div>
+    </section>
+
+    <!-- Student Works Grid -->
+    <section id="worksGrid" class="works-grid"></section>
+    <div id="emptyState" style="text-align: center; padding: 56px 20px; color: var(--blue-mid); font-size: 15px;">
+      暂无学生提交作品。点击右上角 <strong>「🔗 复制学生链接」</strong> 或 <strong>「📱 课堂二维码」</strong> 发给学生，学生点击提交后会自动呈现在这里！
+    </div>
+  </div>
+
+  <!-- 3D Inspection Modal -->
+  <div id="inspectOverlay" class="overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="inspectTitle">学生 3D 作品检阅</h3>
+        <button id="inspectCloseBtn" class="modal-close" type="button">✕</button>
+      </div>
+      <div class="inspect-stage" id="inspectStage">
+        <canvas id="inspectCanvas"></canvas>
+      </div>
+      <div class="modal-toolbar">
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button id="inspFrontBtn" class="stk-btn" type="button">🎯 正面</button>
+          <button id="inspBackBtn" class="stk-btn" type="button">🔄 背面</button>
+          <button id="inspInnerBtn" class="stk-btn hidden" type="button">🥣 碗心</button>
+          <button id="inspAutoRotBtn" class="stk-btn" type="button">💫 自动旋转: 关</button>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="inspStarBtn" class="act-btn" type="button">⭐ 设为优秀</button>
+          <button id="inspExportBtn" class="act-btn primary" type="button">💾 导出双面大图</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Code Modal -->
+  <div id="qrOverlay" class="overlay">
+    <div class="modal-box narrow">
+      <div class="modal-header">
+        <h3>📱 学生扫码进入创作</h3>
+        <button id="qrCloseBtn" class="modal-close" type="button">✕</button>
+      </div>
+      <div class="qr-wrap">
+        <canvas id="qrCanvas" width="260" height="260"></canvas>
+        <div style="font-size: 13px; color: var(--blue-mid); text-align: center;">
+          当前班级码：<strong id="qrRoomLabel">QH2026</strong>（已自动隐藏教师入口）
+        </div>
+        <input id="qrUrlInput" class="text-input" type="text" readonly style="width: 100%; font-size: 12px;" />
+        <button id="qrCopyBtn" class="act-btn primary" type="button">🔗 复制完整链接</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud DB Configuration Modal -->
+  <div id="cloudOverlay" class="overlay">
+    <div class="modal-box narrow">
+      <div class="modal-header">
+        <h3>☁️ 免运维永久云数据库配置（可选）</h3>
+        <button id="cloudCloseBtn" class="modal-close" type="button">✕</button>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.6; color: var(--blue-mid);">
+        本网站默认已内置<strong>免配置跨设备实时课堂通道（MQTT）</strong>，课上即可直接收作品。如需将作品永久保存在云端（跨天/跨学期不丢失），可接入免费版 <strong>LeanCloud</strong> 或 <strong>MemFire / Supabase</strong>，保存后学生链接会自动带上公开连接配置！
+      </p>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="cat-pill active" type="button" data-provider="none">仅用默认实时通道</button>
+        <button class="cat-pill" type="button" data-provider="leancloud">LeanCloud（国内免建表）</button>
+        <button class="cat-pill" type="button" data-provider="supabase">Supabase / MemFire</button>
+      </div>
+
+      <div id="cfgLeancloud" class="hidden" style="display: flex; flex-direction: column; gap: 8px;">
+        <input id="lcAppId" class="text-input" type="text" placeholder="LeanCloud AppID" />
+        <input id="lcAppKey" class="text-input" type="text" placeholder="LeanCloud AppKey" />
+        <input id="lcServerUrl" class="text-input" type="text" placeholder="REST API 服务器地址（如 https://xxx.lc-cn-n1-shared.com）" />
+      </div>
+
+      <div id="cfgSupabase" class="hidden" style="display: flex; flex-direction: column; gap: 8px;">
+        <input id="sbUrl" class="text-input" type="text" placeholder="Project URL（如 https://xxx.supabase.co 或 MemFire 地址）" />
+        <input id="sbAnonKey" class="text-input" type="text" placeholder="Anon / Publishable Key" />
+        <input id="sbTable" class="text-input" type="text" value="qinghua_works" placeholder="表名（默认 qinghua_works）" />
+        <div class="sql-box" id="sbSqlBox">CREATE TABLE IF NOT EXISTS qinghua_works (
+  id TEXT PRIMARY KEY,
+  room TEXT NOT NULL,
+  seat_no INT NOT NULL,
+  student_name TEXT DEFAULT '',
+  object_id TEXT NOT NULL,
+  object_name TEXT NOT NULL,
+  base_color TEXT NOT NULL,
+  starred BOOLEAN DEFAULT FALSE,
+  updated_at BIGINT NOT NULL,
+  payload JSONB NOT NULL
+);
+ALTER TABLE qinghua_works ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "public_rw" ON qinghua_works FOR ALL USING (true) WITH CHECK (true);</div>
+        <button id="copySqlBtn" class="stk-btn" type="button" style="align-self: flex-start;">📋 复制建表 SQL</button>
+      </div>
+
+      <div id="cloudTestMsg" style="font-size: 13px; color: var(--blue);"></div>
+
+      <div class="modal-toolbar" style="justify-content: flex-end;">
+        <button id="cloudTestBtn" class="act-btn" type="button">测试连接</button>
+        <button id="cloudSaveBtn" class="act-btn primary" type="button">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="vendor/mqtt.min.js"></script>
+  <script src="vendor/qrcode.min.js"></script>
+  <script type="module" src="js/teacher-app.js"></script>
+</body>
+</html>

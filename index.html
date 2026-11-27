@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>青花小设计师 · 3D立体创作工坊</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Cover Splash Screen -->
+  <section id="cover">
+    <div class="cover-top-actions">
+      <a id="teacherEntryBtn" class="act-btn" href="teacher.html">👩‍🏫 教师收作品端</a>
+    </div>
+    <div class="cover-card">
+      <svg class="cover-corner tl" viewBox="0 0 80 80" fill="none" stroke="#1d4e8f" stroke-width="2.2">
+        <path d="M6 74V16c0-6 4-10 10-10h58" />
+        <path d="M16 58c0-20 12-34 32-38-6 10-4 20 4 24-12 0-22 6-26 16" stroke-width="1.8" />
+        <circle cx="16" cy="16" r="4" fill="#8fb0dd" />
+      </svg>
+      <svg class="cover-corner tr" viewBox="0 0 80 80" fill="none" stroke="#1d4e8f" stroke-width="2.2">
+        <path d="M6 74V16c0-6 4-10 10-10h58" />
+        <path d="M16 58c0-20 12-34 32-38-6 10-4 20 4 24-12 0-22 6-26 16" stroke-width="1.8" />
+        <circle cx="16" cy="16" r="4" fill="#8fb0dd" />
+      </svg>
+      <svg class="cover-corner bl" viewBox="0 0 80 80" fill="none" stroke="#1d4e8f" stroke-width="2.2">
+        <path d="M6 74V16c0-6 4-10 10-10h58" />
+        <path d="M16 58c0-20 12-34 32-38-6 10-4 20 4 24-12 0-22 6-26 16" stroke-width="1.8" />
+        <circle cx="16" cy="16" r="4" fill="#8fb0dd" />
+      </svg>
+      <svg class="cover-corner br" viewBox="0 0 80 80" fill="none" stroke="#1d4e8f" stroke-width="2.2">
+        <path d="M6 74V16c0-6 4-10 10-10h58" />
+        <path d="M16 58c0-20 12-34 32-38-6 10-4 20 4 24-12 0-22 6-26 16" stroke-width="1.8" />
+        <circle cx="16" cy="16" r="4" fill="#8fb0dd" />
+      </svg>
+
+      <div class="cover-vases-wrap" id="coverVasesWrap">
+        <img src="assets/cover-vases.jpg" alt="" class="cover-vases-img" />
+      </div>
+      <button id="enterBtn" class="btn-enter" type="button">进 入 创 作</button>
+    </div>
+  </section>
+
+  <!-- Main 3-Column Studio Workspace -->
+  <main id="app">
+    <!-- Left Panel: 6 Objects -->
+    <aside id="leftPanel" class="panel">
+      <h2>选 3D 器物</h2>
+      <div class="obj-grid" id="objGrid"></div>
+
+      <div class="left-tips">
+        💡 <strong>立体小提示：</strong><br />
+        画完正面后，点击画布下方的 <strong>「转到背面」</strong> 或按住空白处拖动，就能转到另一面继续创作！
+      </div>
+    </aside>
+
+    <!-- Center Column: 3D Viewport + Action Bar -->
+    <section id="centerCol">
+      <div id="canvasCard">
+        <div class="hud-top-left">
+          <span class="hud-pill" id="activeObjLabel">玉壶春瓶</span>
+          <span class="hud-pill subtle" id="roomPill">班级: QH2026</span>
+        </div>
+
+        <div class="hud-top-right">
+          <div class="mode-switch" id="modeBar">
+            <button class="mode-btn" type="button" data-mode="rotate" title="旋转查看器物，点击贴纸可选中移动">🖐 转动器物</button>
+            <button class="mode-btn active" type="button" data-mode="sticker" title="拖动已贴纹样调整位置，按住空白背景可旋转3D">🌸 贴花纹</button>
+            <button class="mode-btn" type="button" data-mode="brush" title="在3D器物表面直接手绘">🖌️ 画笔</button>
+          </div>
+        </div>
+
+        <!-- Floating Sticker Toolbar -->
+        <div id="stkBar" class="hidden">
+          <button id="bZoomOut" class="stk-btn" type="button" title="缩小">－</button>
+          <span class="stk-scale-wrap">
+            <span>大小</span>
+            <input id="stkScaleRange" type="range" min="0.25" max="2.4" step="0.05" value="1" />
+          </span>
+          <button id="bZoomIn" class="stk-btn" type="button" title="放大">＋</button>
+          <button id="bRotL" class="stk-btn" type="button" title="向左旋转15°">⟲</button>
+          <button id="bRotR" class="stk-btn" type="button" title="向右旋转15°">⟳</button>
+          <button id="bWrapRing" class="stk-btn hidden" type="button" title="将边饰纹带环绕整圈">🔄 环绕一圈</button>
+          <button id="bCopy" class="stk-btn" type="button" title="复制一个">⧉ 复制</button>
+          <button id="bDel" class="stk-btn danger" type="button" title="删除">✕ 删除</button>
+        </div>
+
+        <canvas id="glCanvas"></canvas>
+
+        <!-- Quick 3D Camera Controls -->
+        <div class="hud-bottom-center">
+          <button id="btnTurnLeft" class="view-btn" type="button">⟲ 左转90°</button>
+          <button id="btnTurnRight" class="view-btn" type="button">⟳ 右转90°</button>
+          <button id="btnTurnBack" class="view-btn" type="button">🔄 转到背面</button>
+          <button id="btnLookInner" class="view-btn hidden" type="button">🥣 看碗心</button>
+          <button id="btnResetView" class="view-btn" type="button">🎯 正面复位</button>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="btnScene" class="act-btn primary" type="button">🏠 放进生活里</button>
+        <button id="btnSave" class="act-btn" type="button">💾 保存作品</button>
+        <button id="btnSubmit" class="act-btn submit" type="button">📮 提交作品</button>
+        <button id="btnUndo" class="act-btn" type="button" disabled>↩ 撤销</button>
+        <button id="btnRedo" class="act-btn" type="button" disabled>↪ 重做</button>
+        <button id="btnClear" class="act-btn" type="button">🧹 重新开始</button>
+      </div>
+    </section>
+
+    <!-- Right Panel: Qinghua Pattern Stickers & Cobalt Brush -->
+    <aside id="rightPanel" class="panel">
+      <h2>经典纹样 · 点一下贴上</h2>
+
+      <div class="cat-filter-row" id="patFilterBar">
+        <button class="cat-pill active" type="button" data-cat="all">全部(16)</button>
+        <button class="cat-pill" type="button" data-cat="border">边饰(5)</button>
+        <button class="cat-pill" type="button" data-cat="flower">团花(4)</button>
+        <button class="cat-pill" type="button" data-cat="fish">鱼藻(7)</button>
+      </div>
+
+      <div class="pat-grid" id="patGrid"></div>
+
+      <h2 class="sub-divider">青花画笔 · 器物上直接画</h2>
+
+      <div class="brush-colors">
+        <button id="brushDarkBlue" class="swatch-btn dark-blue" type="button" data-color="darkBlue" title="深青花画笔"></button>
+        <button id="brushBlue" class="swatch-btn blue active" type="button" data-color="blue" title="正青花画笔"></button>
+        <button id="brushLightBlue" class="swatch-btn light-blue" type="button" data-color="lightBlue" title="淡青花画笔"></button>
+        <button id="brushEraser" class="eraser-btn" type="button" title="只擦除画笔笔触">🧽 橡皮擦</button>
+      </div>
+
+      <div class="size-row">
+        <input id="sizeRange" type="range" min="2" max="42" step="1" value="8" />
+        <div id="sizePreview" title="当前画笔粗细">
+          <div id="sizeDot"></div>
+        </div>
+      </div>
+
+      <div class="hint">
+        • <strong>贴花纹</strong>：点击纹样或直接拖到3D器物上；选中后可用上方工具条放大缩小、旋转、环绕。<br />
+        • <strong>涂画</strong>：选青花画笔直接在器物上画，画错了可点橡皮擦或「撤销」。
+      </div>
+    </aside>
+  </main>
+
+  <!-- Modal 1: Put Into Daily Life -->
+  <div id="sceneOverlay" class="overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="sceneTitle">放进生活里</h3>
+        <button id="sceneCloseBtn" class="modal-close" type="button">✕</button>
+      </div>
+      <div class="scene-stage">
+        <canvas id="sceneCanvas" width="1280" height="720"></canvas>
+      </div>
+      <div class="modal-toolbar">
+        <span id="sceneHint" style="font-size: 13px; color: var(--blue-mid);"></span>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <button class="stk-btn scene-side-btn active" type="button" data-side="front">正面效果</button>
+          <button class="stk-btn scene-side-btn" type="button" data-side="back">背面效果</button>
+          <label style="font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px;">
+            大小 <input id="sceneScaleRange" type="range" min="0.18" max="0.85" step="0.02" value="0.45" />
+          </label>
+          <button id="sceneDownloadBtn" class="act-btn primary" type="button">💾 保存场景合影</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Submit Work to Teacher -->
+  <div id="submitOverlay" class="overlay">
+    <div class="modal-box narrow">
+      <div class="modal-header">
+        <h3>📮 提交作品给老师</h3>
+        <button id="submitCloseBtn" class="modal-close" type="button">✕</button>
+      </div>
+      <div class="submit-prev-wrap">
+        <img id="submitPrevImg" alt="作品双面预览" />
+      </div>
+      <p class="submit-status" id="submitStatus">点一下你的座号，再按「确认提交」（同一座号再次提交会更新为最新作品）</p>
+      <div class="name-row">
+        <label for="studentNameInput">你的名字（选填）：</label>
+        <input id="studentNameInput" class="text-input" type="text" maxlength="16" placeholder="例如：小青花 / 张三" />
+      </div>
+      <div class="num-grid" id="numGrid"></div>
+      <div class="modal-toolbar" style="justify-content: flex-end;">
+        <button id="btnCancelSubmit" class="act-btn" type="button">再改改</button>
+        <button id="btnConfirmSubmit" class="act-btn primary" type="button" disabled>确认提交 ✔</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="vendor/mqtt.min.js"></script>
+  <script type="module" src="js/student-app.js"></script>
+</body>
+</html>

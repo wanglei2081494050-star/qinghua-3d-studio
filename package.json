@@ -1,0 +1,16 @@
+{
+  "name": "qinghua-3d-studio",
+  "version": "1.0.0",
+  "private": false,
+  "license": "MIT",
+  "type": "module",
+  "description": "青花小设计师 · 3D立体创作工坊 — 基于 Three.js 的中国传统青花瓷 3D 互动贴花、手绘与课堂收作业系统",
+  "scripts": {
+    "start": "node scripts/dev-server.mjs",
+    "build": "node scripts/build-public.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.11",
+    "@netlify/functions": "^6.1.2"
+  }
+}
